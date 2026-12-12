@@ -1481,7 +1481,7 @@ let emit_global_function ppf name body =
     *)
     let to_save = get_regs_to_save (List.length names) in
     let to_save_with_pad = round_up_to_2 (List.length to_save) in
-    printfn ppf "  sub rsp, %d" (8 * to_save_with_pad);
+    if to_save_with_pad <> 0 then printfn ppf "  sub rsp, %d" (8 * to_save_with_pad);
     ListLabels.iteri to_save ~f:(fun i reg ->
       if reg <> r9
       then printfn ppf "  mov %a, %a" pp_reg (Addr_of_local.use_arg_by_index i) pp_reg reg);
@@ -1503,7 +1503,7 @@ let emit_global_function ppf name body =
       printfn ppf "  pop rdi           ; pass argc to main" (* <<< *));
     generate_body ppf body;
     if List.mem r9 to_save then printfn ppf "  mov r14, [rbp-%d]" (8 * amount_args_to_save);
-    printfn ppf "  add rsp, %d" (8 * to_save_with_pad);
+    if to_save_with_pad <> 0 then printfn ppf "  add rsp, %d" (8 * to_save_with_pad);
     Addr_of_local.remove_args names;
     print_epilogue ppf (Format.asprintf "%a" Toplevel.pp_label_exn name))
   else assert false
